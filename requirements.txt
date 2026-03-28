@@ -1,0 +1,7 @@
+mlflow
+pandas
+flask
+scikit-learn
+psycopg2-binary
+numpy
+openpyxl

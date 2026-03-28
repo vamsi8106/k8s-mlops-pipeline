@@ -1,0 +1,55 @@
+executor: "LocalExecutor"
+
+postgresql:
+  enabled: false
+
+data:
+  metadataConnection:
+    user: airflow
+    pass: airflow
+    host: airflow-postgres.airflow.svc.cluster.local
+    port: 5432
+    db: airflow
+    protocol: postgresql
+
+redis:
+  enabled: false
+
+dags:
+  gitSync:
+    enabled: false
+  persistence:
+    enabled: false
+
+webserver:
+  service:
+    type: ClusterIP
+  livenessProbe:
+    initialDelaySeconds: 60
+    periodSeconds: 15
+    failureThreshold: 10
+  readinessProbe:
+    initialDelaySeconds: 60
+    periodSeconds: 15
+    failureThreshold: 10
+  startupProbe:
+    failureThreshold: 30
+    periodSeconds: 10
+  extraVolumes:
+    - name: dag-volume
+      configMap:
+        name: airflow-dags
+  extraVolumeMounts:
+    - name: dag-volume
+      mountPath: /opt/airflow/dags/diabetes_dag.py
+      subPath: diabetes_dag.py
+
+scheduler:
+  extraVolumes:
+    - name: dag-volume
+      configMap:
+        name: airflow-dags
+  extraVolumeMounts:
+    - name: dag-volume
+      mountPath: /opt/airflow/dags/diabetes_dag.py
+      subPath: diabetes_dag.py
